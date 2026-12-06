@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InternCircle — Personal Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #64748B;
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-soft: #CCFBF1;
+      --danger: #DC2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      flex: 1;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      padding: 0 10px;
+      margin-bottom: 8px;
+    }
+
+    .category-nav {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .category-nav button {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .category-nav button:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .category-nav button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .storage-pill {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .storage-pill strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .topbar h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .topbar p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value span {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-hover);
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      min-height: 18px;
+      font-weight: 500;
+    }
+
+    /* Right Column Stack */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .filter-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-controls input,
+    .filter-controls select {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 270px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th {
+      text-align: left;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--bg-canvas);
+    }
+
+    .cat-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .amt-cell {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Category Summary Bars */
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 72px 1fr 95px;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .bar-amt {
+      text-align: right;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>InternCircle</span>
+        </div>
+
+        <div class="nav-label">Categories</div>
+        <ul class="category-nav" id="sidebarCategories">
+          <li><button type="button" class="active" data-cat="All">All Expenses</button></li>
+          <li><button type="button" data-cat="Food">Food</button></li>
+          <li><button type="button" data-cat="Travel">Travel</button></li>
+          <li><button type="button" data-cat="Study">Study</button></li>
+          <li><button type="button" data-cat="Bills">Bills</button></li>
+          <li><button type="button" data-cat="Fun">Fun</button></li>
+        </ul>
+      </div>
+
+      <div class="storage-pill">
+        CSV Ledger: <strong>expenses.csv</strong>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Personal Expense Tracker</h1>
+          <p>Record, filter, and analyze daily spending saved to CSV.</p>
+        </div>
+        <button type="button" class="btn-outline" onclick="resetFilters()">Reset Filters</button>
+      </header>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-title">Grand Total</div>
+          <div class="stat-value" id="grandTotal">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Filtered View Total</div>
+          <div class="stat-value" id="filteredTotal">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Biggest Single Expense</div>
+          <div class="stat-value" id="biggestExpense">₹0.00 <span>No records</span></div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <!-- Quick Add Expense Form -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Add Expense</h3>
+          </div>
+          <form id="expenseForm">
+            <div class="form-group">
+              <label for="dateInput">Date</label>
+              <input type="date" id="dateInput" required />
+            </div>
+            <div class="form-group">
+              <label for="categoryInput">Category</label>
+              <select id="categoryInput" required>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Study">Study</option>
+                <option value="Bills">Bills</option>
+                <option value="Fun">Fun</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="descInput">Description</label>
+              <input type="text" id="descInput" placeholder="e.g., Lunch at campus canteen" required />
+            </div>
+            <div class="form-group">
+              <label for="amountInput">Amount (₹)</label>
+              <input type="number" id="amountInput" step="0.01" min="0.01" placeholder="140.00" required />
+            </div>
+            <button type="submit" class="btn-submit">Save Expense</button>
+            <div class="feedback" id="formFeedback"></div>
+          </form>
+        </div>
+
+        <!-- Right Stack: Table + Category Summary -->
+        <div class="right-stack">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Expense Records</h3>
+              <div class="filter-controls">
+                <select id="categoryFilter">
+                  <option value="All">All Categories</option>
+                  <option value="Food">Food</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Study">Study</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Fun">Fun</option>
+                </select>
+                <input type="month" id="monthFilter" title="Filter by Month (YYYY-MM)" />
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th style="text-align: right;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Spending by Category</h3>
+            </div>
+            <div class="summary-list" id="categorySummary"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>InternCircle Project 03 · Python &amp; CSV Storage</footer>
+
+  <script>
+    const CATEGORIES = ["Food", "Travel", "Study", "Bills", "Fun"];
+    const dateInput = document.getElementById("dateInput");
+    dateInput.value = new Date().toISOString().split("T")[0];
+
+    async function loadDashboard() {
+      const category = document.getElementById("categoryFilter").value;
+      const month = document.getElementById("monthFilter").value;
+
+      const params = new URLSearchParams();
+      if (category && category !== "All") params.append("category", category);
+      if (month) params.append("month", month);
+
+      const res = await fetch(`/api/expenses?${params.toString()}`);
+      const data = await res.json();
+
+      renderTable(data.expenses);
+      renderStats(data.expenses, data.summary);
+      renderBars(data.summary.category_totals);
+    }
+
+    function renderTable(expenses) {
+      const tbody = document.getElementById("expensesTableBody");
+      if (!expenses.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--text-secondary); padding: 24px;">No expenses match the selected filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = expenses.map(e => `
+        <tr>
+          <td>${e.date}</td>
+          <td><span class="cat-pill">${e.category}</span></td>
+          <td>${e.description}</td>
+          <td class="amt-cell">₹${parseFloat(e.amount).toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderStats(filteredExpenses, summary) {
+      document.getElementById("grandTotal").textContent = `₹${summary.grand_total.toFixed(2)}`;
+
+      const filteredSum = filteredExpenses.reduce((acc, item) => acc + parseFloat(item.amount), 0);
+      document.getElementById("filteredTotal").textContent = `₹${filteredSum.toFixed(2)}`;
+
+      const bigEl = document.getElementById("biggestExpense");
+      if (summary.biggest_expense) {
+        bigEl.innerHTML = `₹${summary.biggest_expense.amount.toFixed(2)} <span>${summary.biggest_expense.category} · ${summary.biggest_expense.description}</span>`;
+      } else {
+        bigEl.innerHTML = `₹0.00 <span>No records</span>`;
+      }
+    }
+
+    function renderBars(totals) {
+      const container = document.getElementById("categorySummary");
+      const maxVal = Math.max(...Object.values(totals), 1);
+
+      container.innerHTML = CATEGORIES.map(cat => {
+        const val = totals[cat] || 0;
+        const pct = Math.min(100, Math.round((val / maxVal) * 100));
+        return `
+          <div class="bar-row">
+            <span>${cat}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: ${pct}%"></div>
+            </div>
+            <span class="bar-amt">₹${val.toFixed(2)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById("formFeedback");
+      feedback.style.color = "var(--text-secondary)";
+      feedback.textContent = "Saving...";
+
+      const payload = {
+        date: document.getElementById("dateInput").value,
+        category: document.getElementById("categoryInput").value,
+        description: document.getElementById("descInput").value,
+        amount: document.getElementById("amountInput").value
+      };
+
+      const res = await fetch("/api/expenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await res.json();
+      if (!res.ok) {
+        feedback.style.color = "var(--danger)";
+        feedback.textContent = result.error || "Failed to save expense.";
+        return;
+      }
+
+      feedback.style.color = "var(--accent)";
+      feedback.textContent = "Saved to expenses.csv";
+      document.getElementById("descInput").value = "";
+      document.getElementById("amountInput").value = "";
+      loadDashboard();
+    });
+
+    document.getElementById("categoryFilter").addEventListener("change", (e) => {
+      syncSidebarActive(e.target.value);
+      loadDashboard();
+    });
+
+    document.getElementById("monthFilter").addEventListener("change", loadDashboard);
+
+    document.querySelectorAll("#sidebarCategories button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cat = btn.getAttribute("data-cat");
+        document.getElementById("categoryFilter").value = cat;
+        syncSidebarActive(cat);
+        loadDashboard();
+      });
+    });
+
+    function syncSidebarActive(activeCat) {
+      document.querySelectorAll("#sidebarCategories button").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-cat") === activeCat);
+      });
+    }
+
+    function resetFilters() {
+      document.getElementById("categoryFilter").value = "All";
+      document.getElementById("monthFilter").value = "";
+      syncSidebarActive("All");
+      loadDashboard();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
